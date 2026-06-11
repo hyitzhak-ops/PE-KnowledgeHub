@@ -1,4 +1,4 @@
-import type { NewSession, Session } from "@/types/session";
+import type { NewSession, Session, UpdateSession } from "@/types/session";
 
 type Listener = (sessions: Session[]) => void;
 
@@ -70,15 +70,28 @@ export const mockStore = {
     emit();
     return row;
   },
-  updateRecording(id: string, recordingUrl: string | null): Session | null {
+  update(id: string, input: UpdateSession): Session | null {
     let updated: Session | null = null;
     state = state.map((s) => {
       if (s.id !== id) return s;
-      updated = { ...s, recording_url: recordingUrl };
+      updated = {
+        ...s,
+        presenter_name: input.presenter_name,
+        session_date: input.session_date,
+        session_type: input.session_type,
+        topic: input.topic,
+        recording_url: input.recording_url ?? null,
+      };
       return updated;
     });
     if (updated) emit();
     return updated;
+  },
+  delete(id: string): boolean {
+    const before = state.length;
+    state = state.filter((s) => s.id !== id);
+    if (state.length !== before) emit();
+    return state.length !== before;
   },
   subscribe(listener: Listener): () => void {
     listeners.add(listener);

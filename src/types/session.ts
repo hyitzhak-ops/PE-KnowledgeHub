@@ -20,3 +20,5 @@ export interface Session {
 export type NewSession = Omit<Session, "id" | "created_at" | "recording_url"> & {
   recording_url?: string | null;
 };
+
+export type UpdateSession = NewSession;

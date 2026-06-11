@@ -24,13 +24,13 @@ create index if not exists sessions_created_at_idx
     on public.sessions (created_at desc);
 
 -- 2. Row-Level Security ----------------------------------------------------
--- The app has no auth, so we expose anon read/insert/update access.
--- (Deletes are intentionally not allowed.)
+-- The app has no auth, so we expose anon read/insert/update/delete access.
 alter table public.sessions enable row level security;
 
 drop policy if exists "sessions_select_all"   on public.sessions;
 drop policy if exists "sessions_insert_all"   on public.sessions;
 drop policy if exists "sessions_update_all"   on public.sessions;
+drop policy if exists "sessions_delete_all"   on public.sessions;
 
 create policy "sessions_select_all"
     on public.sessions for select
@@ -44,6 +44,10 @@ create policy "sessions_update_all"
     on public.sessions for update
     using (true)
     with check (true);
+
+create policy "sessions_delete_all"
+    on public.sessions for delete
+    using (true);
 
 -- 3. Realtime --------------------------------------------------------------
 -- Make sure the table is broadcast through the supabase_realtime publication.

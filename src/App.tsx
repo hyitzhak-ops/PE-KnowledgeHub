@@ -12,7 +12,8 @@ export default function App() {
     error,
     isMock,
     addSession,
-    updateRecording,
+    updateSession,
+    deleteSession,
   } = useSessions();
 
   const handleAdd = useCallback(
@@ -35,7 +36,8 @@ export default function App() {
           sessions={sessions}
           loading={loading}
           error={error}
-          onUpdateRecording={updateRecording}
+          onUpdate={updateSession}
+          onDelete={deleteSession}
         />
       </main>
 

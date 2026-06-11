@@ -5,7 +5,7 @@ import {
   supabase,
 } from "@/lib/supabase";
 import { mockStore } from "@/lib/mockStore";
-import type { NewSession, Session } from "@/types/session";
+import type { NewSession, Session, UpdateSession } from "@/types/session";
 
 interface UseSessionsResult {
   sessions: Session[];
@@ -13,7 +13,8 @@ interface UseSessionsResult {
   error: string | null;
   isMock: boolean;
   addSession: (input: NewSession) => Promise<Session>;
-  updateRecording: (id: string, url: string | null) => Promise<void>;
+  updateSession: (id: string, input: UpdateSession) => Promise<void>;
+  deleteSession: (id: string) => Promise<void>;
 }
 
 function sortSessions(rows: Session[]): Session[] {
@@ -127,23 +128,64 @@ export function useSessions(): UseSessionsResult {
     [isMock]
   );
 
-  const updateRecording = useCallback(
-    async (id: string, url: string | null): Promise<void> => {
+  const updateSession = useCallback(
+    async (id: string, input: UpdateSession): Promise<void> => {
+      const payload = {
+        presenter_name: input.presenter_name,
+        session_date: input.session_date,
+        session_type: input.session_type,
+        topic: input.topic,
+        recording_url: input.recording_url ?? null,
+      };
+
       if (isMock) {
-        mockStore.updateRecording(id, url);
+        const updated = mockStore.update(id, input);
+        if (!updated) throw new Error("Session not found");
         return;
       }
-      const { error: updateErr } = await supabase!
+
+      const { data, error: updateErr } = await supabase!
         .from(SESSIONS_TABLE)
-        .update({ recording_url: url })
-        .eq("id", id);
+        .update(payload)
+        .eq("id", id)
+        .select()
+        .single();
       if (updateErr) throw updateErr;
+
+      const row = data as Session;
       setSessions((current) =>
-        current.map((s) => (s.id === id ? { ...s, recording_url: url } : s))
+        sortSessions(current.map((s) => (s.id === id ? row : s)))
       );
     },
     [isMock]
   );
 
-  return { sessions, loading, error, isMock, addSession, updateRecording };
+  const deleteSession = useCallback(
+    async (id: string): Promise<void> => {
+      if (isMock) {
+        const ok = mockStore.delete(id);
+        if (!ok) throw new Error("Session not found");
+        return;
+      }
+
+      const { error: deleteErr } = await supabase!
+        .from(SESSIONS_TABLE)
+        .delete()
+        .eq("id", id);
+      if (deleteErr) throw deleteErr;
+
+      setSessions((current) => current.filter((s) => s.id !== id));
+    },
+    [isMock]
+  );
+
+  return {
+    sessions,
+    loading,
+    error,
+    isMock,
+    addSession,
+    updateSession,
+    deleteSession,
+  };
 }

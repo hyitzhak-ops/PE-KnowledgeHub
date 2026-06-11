@@ -1,6 +1,6 @@
 import { useMemo, useRef } from "react";
 import { CalendarRange, Inbox } from "lucide-react";
-import type { Session } from "@/types/session";
+import type { Session, UpdateSession } from "@/types/session";
 import { SessionCard } from "@/components/SessionCard";
 import { formatSessionDate, relativeDate } from "@/lib/utils";
 
@@ -8,7 +8,8 @@ interface SessionFeedProps {
   sessions: Session[];
   loading: boolean;
   error: string | null;
-  onUpdateRecording: (id: string, url: string | null) => Promise<void>;
+  onUpdate: (id: string, input: UpdateSession) => Promise<void>;
+  onDelete: (id: string) => Promise<void>;
 }
 
 interface DateGroup {
@@ -32,7 +33,8 @@ export function SessionFeed({
   sessions,
   loading,
   error,
-  onUpdateRecording,
+  onUpdate,
+  onDelete,
 }: SessionFeedProps) {
   const seenIdsRef = useRef<Set<string>>(new Set());
   const groups = useMemo(() => groupByDate(sessions), [sessions]);
@@ -92,7 +94,8 @@ export function SessionFeed({
                   <SessionCard
                     key={s.id}
                     session={s}
-                    onUpdateRecording={onUpdateRecording}
+                    onUpdate={onUpdate}
+                    onDelete={onDelete}
                     isNew={isNewMap.get(s.id) === true}
                   />
                 ))}
