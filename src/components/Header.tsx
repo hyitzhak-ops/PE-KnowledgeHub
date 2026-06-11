@@ -1,4 +1,5 @@
 import { Activity, Sparkles } from "lucide-react";
+import { AdminControls } from "@/components/AdminLogin";
 
 interface HeaderProps {
   sessionsCount: number;
@@ -28,6 +29,8 @@ export function Header({ sessionsCount, isLive, isMock }: HeaderProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            <AdminControls />
+
             <div className="inline-flex items-center gap-2 rounded-xl glass px-3 py-2">
               <span className="relative inline-flex h-2 w-2">
                 <span

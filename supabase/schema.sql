@@ -24,13 +24,16 @@ create index if not exists sessions_created_at_idx
     on public.sessions (created_at desc);
 
 -- 2. Row-Level Security ----------------------------------------------------
--- The app has no auth, so we expose anon read/insert/update/delete access.
+-- Anyone can read and add sessions; edit/delete are restricted in the app UI (admin password).
 alter table public.sessions enable row level security;
 
-drop policy if exists "sessions_select_all"   on public.sessions;
-drop policy if exists "sessions_insert_all"   on public.sessions;
-drop policy if exists "sessions_update_all"   on public.sessions;
-drop policy if exists "sessions_delete_all"   on public.sessions;
+drop policy if exists "sessions_select_all"        on public.sessions;
+drop policy if exists "sessions_insert_all"        on public.sessions;
+drop policy if exists "sessions_update_all"        on public.sessions;
+drop policy if exists "sessions_delete_all"        on public.sessions;
+drop policy if exists "sessions_insert_authenticated" on public.sessions;
+drop policy if exists "sessions_update_authenticated" on public.sessions;
+drop policy if exists "sessions_delete_authenticated" on public.sessions;
 
 create policy "sessions_select_all"
     on public.sessions for select

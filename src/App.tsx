@@ -2,10 +2,12 @@ import { useCallback } from "react";
 import { Header } from "@/components/Header";
 import { SessionForm } from "@/components/SessionForm";
 import { SessionFeed } from "@/components/SessionFeed";
+import { useAdminAuth } from "@/contexts/AdminAuthContext";
 import { useSessions } from "@/hooks/useSessions";
-import type { NewSession } from "@/types/session";
+import type { NewSession, UpdateSession } from "@/types/session";
 
 export default function App() {
+  const { isAdmin } = useAdminAuth();
   const {
     sessions,
     loading,
@@ -23,6 +25,22 @@ export default function App() {
     [addSession]
   );
 
+  const handleUpdate = useCallback(
+    async (id: string, input: UpdateSession) => {
+      if (!isAdmin) throw new Error("Admin access required");
+      await updateSession(id, input);
+    },
+    [isAdmin, updateSession]
+  );
+
+  const handleDelete = useCallback(
+    async (id: string) => {
+      if (!isAdmin) throw new Error("Admin access required");
+      await deleteSession(id);
+    },
+    [isAdmin, deleteSession]
+  );
+
   return (
     <div className="relative min-h-screen overflow-x-hidden">
       <Header
@@ -36,8 +54,9 @@ export default function App() {
           sessions={sessions}
           loading={loading}
           error={error}
-          onUpdate={updateSession}
-          onDelete={deleteSession}
+          isAdmin={isAdmin}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
         />
       </main>
 

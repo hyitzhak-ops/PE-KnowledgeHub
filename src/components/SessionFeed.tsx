@@ -8,6 +8,7 @@ interface SessionFeedProps {
   sessions: Session[];
   loading: boolean;
   error: string | null;
+  isAdmin: boolean;
   onUpdate: (id: string, input: UpdateSession) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
 }
@@ -33,6 +34,7 @@ export function SessionFeed({
   sessions,
   loading,
   error,
+  isAdmin,
   onUpdate,
   onDelete,
 }: SessionFeedProps) {
@@ -94,6 +96,7 @@ export function SessionFeed({
                   <SessionCard
                     key={s.id}
                     session={s}
+                    isAdmin={isAdmin}
                     onUpdate={onUpdate}
                     onDelete={onDelete}
                     isNew={isNewMap.get(s.id) === true}

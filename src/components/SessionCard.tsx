@@ -33,6 +33,7 @@ import {
 
 interface SessionCardProps {
   session: Session;
+  isAdmin: boolean;
   onUpdate: (id: string, input: UpdateSession) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   isNew?: boolean;
@@ -42,6 +43,7 @@ type CardMode = "view" | "edit" | "confirmDelete";
 
 export function SessionCard({
   session,
+  isAdmin,
   onUpdate,
   onDelete,
   isNew,
@@ -57,6 +59,10 @@ export function SessionCard({
 
   const style = sessionTypeStyle(session.session_type);
   const relative = relativeDate(session.session_date);
+
+  useEffect(() => {
+    if (!isAdmin && mode !== "view") setMode("view");
+  }, [isAdmin, mode]);
 
   useEffect(() => {
     if (mode === "view") {
@@ -158,6 +164,7 @@ export function SessionCard({
           session={session}
           style={style}
           relative={relative}
+          isAdmin={isAdmin}
           onEdit={startEdit}
           onDelete={() => {
             setActionError(null);
@@ -173,6 +180,7 @@ interface ViewContentProps {
   session: Session;
   style: ReturnType<typeof sessionTypeStyle>;
   relative: string;
+  isAdmin: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }
@@ -181,6 +189,7 @@ function ViewContent({
   session,
   style,
   relative,
+  isAdmin,
   onEdit,
   onDelete,
 }: ViewContentProps) {
@@ -231,18 +240,22 @@ function ViewContent({
               Watch recording
             </a>
           ) : null}
-          <Button variant="outline" size="sm" onClick={onEdit}>
-            Edit
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onDelete}
-            className="text-rose-300 hover:bg-rose-500/10 hover:text-rose-200"
-            leftIcon={<Trash2 className="h-3.5 w-3.5" />}
-          >
-            Delete
-          </Button>
+          {isAdmin ? (
+            <>
+              <Button variant="outline" size="sm" onClick={onEdit}>
+                Edit
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDelete}
+                className="text-rose-300 hover:bg-rose-500/10 hover:text-rose-200"
+                leftIcon={<Trash2 className="h-3.5 w-3.5" />}
+              >
+                Delete
+              </Button>
+            </>
+          ) : null}
         </div>
       </div>
     </div>
